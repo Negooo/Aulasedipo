@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso de Pentest Avançado - Para Márcia Lopes</title>
+    <style>
+        :root {
+            --primary-color: #8B0000;
+            --secondary-color: #fcebeb;
+            --text-color: #333;
+            --header-bg: #222;
+            --quiz-bg: #e0f7fa;
+            --flashcard-bg: #fffde7;
+            --detail-bg: #f4f4f9;
+            --tecnica-bg: #ffe0b2;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            margin: 0;
+            padding: 0;
+            background-color: #fff;
+            color: var(--text-color);
+        }
+
+        header {
+            background: var(--header-bg);
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 { margin: 0; font-size: 2.6em; }
+        header p { margin-top: 10px; font-size: 1.1em; }
+
+        nav {
+            background-color: #f8f8f8;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 10px 0;
+            margin: 0;
+            text-align: center;
+        }
+
+        nav ul li {
+            display: inline;
+            margin: 0 18px;
+        }
+
+        nav ul li a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+            padding: 8px 12px;
+            transition: color 0.3s, background-color 0.3s;
+            border-radius: 5px;
+        }
+
+        nav ul li a:hover {
+            color: white;
+            background-color: var(--primary-color);
+        }
+
+        section {
+            padding: 40px 10%;
+            margin-bottom: 30px;
+            background-color: white;
+            border-bottom: 1px solid #eee;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-size: 2.1em;
+        }
+
+        h3 {
+            color: #555;
+            margin-top: 40px;
+            font-size: 1.55em;
+            border-left: 5px solid #ccc;
+            padding-left: 12px;
+        }
+
+        h4 {
+            color: var(--primary-color);
+            margin-top: 25px;
+            font-size: 1.3em;
+        }
+
+        .defesa, .quiz-section, .flashcards-section, .detail-box, .tecnica-box {
+            padding: 22px;
+            margin: 22px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+        }
+
+        .defesa { background: #e6f7ff; border-left: 6px solid #008080; }
+        .detail-box { background: var(--detail-bg); border-left: 4px solid #5a5a5a; font-style: italic; }
+        .tecnica-box { background: var(--tecnica-bg); border-left: 6px solid #ff9800; font-family: 'Courier New', monospace; }
+
+        .quiz-section { background: var(--quiz-bg); border: 1px solid #b2ebf2; }
+        .flashcards-section { background: var(--flashcard-bg); border: 1px solid #fff59d; }
+
+        .quiz-section input[type="text"] {
+            width: 100%;
+            padding: 9px;
+            margin-top: 6px;
+            border: 1px solid #999;
+            border-radius: 4px;
+            font-family: inherit;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+
+        .quiz-section button {
+            margin-top: 18px;
+            padding: 11px 24px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.05em;
+            transition: background 0.3s;
+        }
+
+        .quiz-section button:hover {
+            background-color: #6a0000;
+        }
+
+        .feedback {
+            margin-top: 7px;
+            font-weight: bold;
+            min-height: 22px;
+            font-size: 1.02em;
+        }
+
+        .feedback.correto { color: #2e7d32; }
+        .feedback.incorreto { color: #c62828; }
+
+        .explicacao {
+            margin-top: 11px;
+            padding: 13px;
+            background-color: #fff8f8;
+            border-left: 5px solid #c62828;
+            font-size: 0.98em;
+            border-radius: 5px;
+            display: none;
+            line-height: 1.65;
+        }
+
+        .flashcard {
+            background-color: white;
+            border: 1px solid #ccc;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .flashcard-resposta {
+            display: none;
+            margin-top: 11px;
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.05em;
+        }
+
+        footer {
+            text-align: center;
+            padding: 28px;
+            background: var(--header-bg);
+            color: white;
+            margin-top: 50px;
+            font-size: 1.1em;
+        }
+
+        p {
+            text-align: justify;
+        }
+    </style>
+    <script>
+        function normalizar(str) {
+            return str.trim().toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/\s+/g, " ");
+        }
+
+        function corrigirQuiz(quizId) {
+            const quiz = document.getElementById(quizId);
+            const items = quiz.querySelectorAll('li');
+
+            items.forEach(item => {
+                const input = item.querySelector('input[type="text"]');
+                const feedbackEl = item.querySelector('.feedback');
+                const explicacaoEl = item.querySelector('.explicacao');
+                const correct = input.dataset.correct;
+                const explanation = input.dataset.explanation;
+
+                const respostaAluno = normalizar(input.value);
+                const respostaCerta = normalizar(correct);
+
+                if (respostaAluno === respostaCerta) {
+                    feedbackEl.textContent = "✅ Correto!";
+                    feedbackEl.className = "feedback correto";
+                    explicacaoEl.style.display = "none";
+                } else {
+                    feedbackEl.textContent = `❌ Incorreto. Resposta correta: "${correct}"`;
+                    feedbackEl.className = "feedback incorreto";
+                    if (explanation) {
+                        explicacaoEl.innerHTML = explanation;
+                        explicacaoEl.style.display = "block";
+                    } else {
+                        explicacaoEl.style.display = "none";
+                    }
+                }
+            });
+        }
+
+        function toggleFlashcard(card) {
+            const resposta = card.querySelector('.flashcard-resposta');
+            if (resposta.style.display === "none" || resposta.style.display === "") {
+                resposta.style.display = "block";
+            } else {
+                resposta.style.display = "none";
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <header>
+        <h1>Curso de Pentest Avançado: Versão Máxima</h1>
+        <p>Estude, responda os quizzes e domine os conceitos — tudo neste site. Para Márcia Lopes.</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="#ad">Active Directory</a></li>
+            <li><a href="#infra">Infra. Avançada</a></li>
+            <li><a href="#cloud">Nuvem</a></li>
+            <li><a href="#devsecops">DevSecOps</a></li>
+        </ul>
+    </nav>
+
+    <!-- MÓDULO 1: ACTIVE DIRECTORY -->
+    <section id="ad">
+        <h2>Módulo 1: Active Directory - A Dominação da Identidade 🔐</h2>
+        <p>O Active Directory (AD) é o sistema de identidade central em redes Windows. Ele usa protocolos como Kerberos para autenticação. Um dos ataques mais comuns é o <strong>Kerberoasting</strong>, que explora o fato de que qualquer usuário autenticado pode solicitar um Ticket de Serviço (TGS) para contas com SPN (Service Principal Name). O TGS é criptografado com a senha da conta de serviço. Se essa senha for fraca, o atacante pode quebrá-la offline.</p>
+        <p>O ataque <strong>Golden Ticket</strong> é ainda mais poderoso. Ele requer o hash da conta <code>KRBTGT</code>, que assina todos os TGTs (Ticket-Granting Tickets) no domínio. Com esse hash, o atacante pode forjar TGTs para qualquer usuário, incluindo administradores de domínio. O <strong>Silver Ticket</strong> é semelhante, mas foca em um serviço específico, usando o hash da máquina alvo (ex: <code>SERVER$</code>) para forjar um Ticket de Serviço (ST) sem contactar o KDC.</p>
+        <p>Para mapear caminhos de ataque, usa-se o <strong>BloodHound</strong>, que modela o AD como um grafo. Ele mostra rotas de escalonamento baseadas em permissões como "GenericWrite" ou "AdminTo". A defesa envolve o uso de <strong>gMSA</strong> (contas de serviço gerenciadas), <strong>Credential Guard</strong> (para isolar credenciais) e o <strong>Modelo de Tiering</strong> (isolar ativos críticos).</p>
+        
+        <div class="quiz-section">
+            <h3>📝 Quiz Módulo 1 — Todas as respostas estão nas explicações acima</h3>
+            <ol id="quiz1">
+                <li>
+                    Qual protocolo de autenticação o Kerberoasting explora?
+                    <br><input type="text" data-correct="kerberos" placeholder="Dica: é o protocolo padrão do AD">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O Kerberoasting explora o protocolo Kerberos, usado pelo Active Directory para autenticação.</div>
+                </li>
+                <li>
+                    Qual conta do AD é usada para assinar todos os TGTs e é crítica no Golden Ticket?
+                    <br><input type="text" data-correct="krbtgt" placeholder="Dica: nome da conta mestra">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> A conta KRBTGT assina todos os TGTs. Seu hash permite forjar Golden Tickets.</div>
+                </li>
+                <li>
+                    Que tipo de conta de serviço o AD pode gerar automaticamente com senhas fortes e rotacionadas?
+                    <br><input type="text" data-correct="gmsa" placeholder="Dica: sigla com 'Group Managed'">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> As gMSAs (Group Managed Service Accounts) têm senhas complexas gerenciadas pelo AD.</div>
+                </li>
+                <li>
+                    Qual tecnologia do Windows isola o LSASS usando virtualização para proteger credenciais?
+                    <br><input type="text" data-correct="credential guard" placeholder="Dica: two words, protege credenciais">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O Credential Guard usa virtualização para isolar o LSASS e impedir extração de hashes.</div>
+                </li>
+                <li>
+                    Qual ferramenta usa grafos para mapear rotas de ataque no Active Directory?
+                    <br><input type="text" data-correct="bloodhound" placeholder="Dica: nome de animal">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O BloodHound modela o AD como um grafo para identificar caminhos de escalonamento.</div>
+                </li>
+                <li>
+                    Qual hash é necessário para criar um Silver Ticket?
+                    <br><input type="text" data-correct="hash da máquina alvo" placeholder="Dica: ex: SERVER$">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O hash NTLM da conta da máquina alvo (ex: SQL-SERVER$) é usado no Silver Ticket.</div>
+                </li>
+                <li>
+                    Qual modelo separa ativos em níveis (Tier 0, 1, 2) para proteger o domínio?
+                    <br><input type="text" data-correct="tiering" placeholder="Dica: 'Modelo de ...'">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O Modelo de Tiering isola ativos críticos (Tier 0) de workstations (Tier 2).</div>
+                </li>
+                <li>
+                    Qual técnica injeta um ticket Kerberos na sessão do atacante?
+                    <br><input type="text" data-correct="pass the ticket" placeholder="Dica: sigla PtT">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Pass-the-Ticket (PtT) injeta um ticket Kerberos válido na memória do atacante.</div>
+                </li>
+                <li>
+                    Qual componente do TGT contém os grupos e privilégios do usuário?
+                    <br><input type="text" data-correct="pac" placeholder="Diga a sigla">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O PAC (Privilege Attribute Certificate) contém os SIDs dos grupos do usuário.</div>
+                </li>
+                <li>
+                    Qual solução da Microsoft randomiza senhas do administrador local em estações?
+                    <br><input type="text" data-correct="laps" placeholder="Dica: sigla com 'Local Administrator'">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O LAPS (Local Administrator Password Solution) randomiza e armazena senhas no AD.</div>
+                </li>
+            </ol>
+            <button onclick="corrigirQuiz('quiz1')">Corrigir Respostas</button>
+        </div>
+    </section>
+
+    <!-- MÓDULO 2: INFRAESTRUTURA AVANÇADA -->
+    <section id="infra">
+        <h2>Módulo 2: Infraestrutura Avançada (Wireless e Mobile) 🌐</h2>
+        <p>Em redes sem fio corporativas, usa-se WPA2-Enterprise com 802.1X e um servidor RADIUS. O cliente se autentica via EAP (Extensible Authentication Protocol). Um ataque comum é o <strong>Evil Twin</strong>, onde o atacante cria um Access Point falso com o mesmo SSID. Se o cliente não validar o certificado do RADIUS (falta de <strong>validação mútua</strong>), ele envia o hash MSCHAPv2, que pode ser quebrado offline.</p>
+        <p>Em aplicações móveis, os três pilares de segurança são: <strong>Armazenamento</strong>, <strong>Comunicação</strong> e <strong>Código</strong>. O armazenamento inseguro (ex: salvar tokens em arquivos de texto) permite recuperação com root. A comunicação sem <strong>Certificate Pinning</strong> permite ataques MITM (Man-in-the-Middle) com proxies como Burp Suite. O código sem ofuscação facilita engenharia reversa.</p>
+        <p>A defesa inclui: usar <strong>Android KeyStore</strong> ou <strong>iOS KeyChain</strong> para armazenar chaves, implementar Certificate Pinning, e aplicar <strong>anti-tampering</strong>. Redes sem fio devem usar WIPS (Wireless Intrusion Prevention System) para detectar APs falsos.</p>
+        
+        <div class="quiz-section">
+            <h3>📝 Quiz Módulo 2 — Todas as respostas estão nas explicações acima</h3>
+            <ol id="quiz2">
+                <li>
+                    Qual ataque usa um Access Point falso para capturar hashes em redes Wi-Fi?
+                    <br><input type="text" data-correct="evil twin" placeholder="Dica: '...' Twin">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O Evil Twin cria um AP falso para capturar hashes MSCHAPv2.</div>
+                </li>
+                <li>
+                    Qual protocolo de autenticação sem fio corporativo usa RADIUS e 802.1X?
+                    <br><input type="text" data-correct="wpa2 enterprise" placeholder="Dica: padrão de segurança">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> WPA2-Enterprise combina 802.1X com RADIUS para autenticação forte.</div>
+                </li>
+                <li>
+                    Qual técnica impede que proxies interceptem tráfego HTTPS em apps móveis?
+                    <br><input type="text" data-correct="certificate pinning" placeholder="Dica: '...' Pinning">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Certificate Pinning força o app a aceitar apenas certificados específicos.</div>
+                </li>
+                <li>
+                    Onde apps Android devem armazenar chaves sensíveis de forma segura?
+                    <br><input type="text" data-correct="keystore" placeholder="Dica: Android ...">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O Android KeyStore isola chaves em hardware seguro (TEE).</div>
+                </li>
+                <li>
+                    O que significa MITM em segurança?
+                    <br><input type="text" data-correct="man in the middle" placeholder="Escreva por extenso">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Man-in-the-Middle é um ataque de interceptação de comunicação.</div>
+                </li>
+                <li>
+                    Qual sistema detecta e neutraliza APs falsos automaticamente?
+                    <br><input type="text" data-correct="wips" placeholder="Dica: sigla com 'Intrusion Prevention'">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> WIPS (Wireless Intrusion Prevention System) protege contra Evil Twins.</div>
+                </li>
+                <li>
+                    Qual vulnerabilidade ocorre quando apps salvam tokens em arquivos não criptografados?
+                    <br><input type="text" data-correct="armazenamento inseguro" placeholder="Diga a expressão completa">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Armazenamento inseguro permite recuperação de dados com acesso root.</div>
+                </li>
+                <li>
+                    Qual prática analisa o código do app após descompilá-lo?
+                    <br><input type="text" data-correct="engenharia reversa" placeholder="Dica: reverse ...">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Engenharia reversa revela lógica, secrets e falhas de segurança no app.</div>
+                </li>
+                <li>
+                    Qual técnica detecta se um app foi modificado e encerra sua execução?
+                    <br><input type="text" data-correct="anti tampering" placeholder="Dica: '...' tampering">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Anti-tampering protege contra modificação maliciosa do binário.</div>
+                </li>
+                <li>
+                    Qual hash é capturado no ataque Evil Twin em redes EAP-PEAP?
+                    <br><input type="text" data-correct="mschapv2" placeholder="Dica: protocolo de autenticação">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O hash MSCHAPv2 é extraído e quebrado offline após o handshake.</div>
+                </li>
+            </ol>
+            <button onclick="corrigirQuiz('quiz2')">Corrigir Respostas</button>
+        </div>
+    </section>
+
+    <!-- MÓDULO 3: NUVEM E CONTAINERS -->
+    <section id="cloud">
+        <h2>Módulo 3: Pentest em Nuvem (AWS, Azure) e Containers ☁️</h2>
+        <p>Na nuvem, o principal risco é a má configuração de permissões IAM. O ataque começa com um SSRF (Server-Side Request Forgery) que acessa o endpoint de metadados da instância (<code>169.254.169.254</code>). No AWS, o <strong>IMDSv1</strong> permite acesso direto às credenciais temporárias. O <strong>IMDSv2</strong> é mais seguro, exigindo um token de sessão.</p>
+        <p>Com credenciais temporárias, o atacante busca a permissão <code>sts:AssumeRole</code> para assumir roles com mais privilégios. A defesa inclui: <strong>Permissions Boundaries</strong> (limitam permissões máximas), auditoria de <code>AssumeRole</code>, e uso obrigatório do IMDSv2.</p>
+        <p>Em containers, o <strong>breakout</strong> ocorre se o container tiver capacidades perigosas (ex: <code>CAP_SYS_ADMIN</code>) ou se montar volumes sensíveis como <code>/var/run/docker.sock</code>. No Kubernetes, cada Pod recebe um <strong>Service Account Token (SAT)</strong> para acessar a API. Se o RBAC for permissivo, o atacante rouba secrets. A defesa usa <strong>Pod Security Admission</strong> (modo Restricted), desabilita o automount do SAT e aplica <strong>NetworkPolicy</strong> para isolar pods.</p>
+        
+        <div class="quiz-section">
+            <h3>📝 Quiz Módulo 3 — Todas as respostas estão nas explicações acima</h3>
+            <ol id="quiz3">
+                <li>
+                    Qual endpoint de metadados o atacante acessa via SSRF em instâncias AWS?
+                    <br><input type="text" data-correct="169.254.169.254" placeholder="Digite o IP">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> 16.254.169.254 é o endpoint de metadados da instância AWS.</div>
+                </li>
+                <li>
+                    Qual versão do IMDS exige um token de sessão para maior segurança?
+                    <br><input type="text" data-correct="imdsv2" placeholder="Dica: v1 ou v2?">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O IMDSv2 requer um token de sessão, mitigando SSRF simples.</div>
+                </li>
+                <li>
+                    Qual ação do IAM permite assumir os privilégios de outra role?
+                    <br><input type="text" data-correct="sts:assumerole" placeholder="Digite exatamente">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> sts:AssumeRole permite mudar para outra role com mais permissões.</div>
+                </li>
+                <li>
+                    Qual recurso limita o conjunto máximo de permissões que uma entidade IAM pode ter?
+                    <br><input type="text" data-correct="permissions boundaries" placeholder="Diga a expressão completa">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Permissions Boundaries definem o limite superior de permissões.</div>
+                </li>
+                <li>
+                    Qual token é montado automaticamente em Pods do Kubernetes para autenticação?
+                    <br><input type="text" data-correct="service account token" placeholder="Dica: sigla SAT">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O Service Account Token (SAT) permite acesso à API do cluster.</div>
+                </li>
+                <li>
+                    Qual capability Linux perigosa permite breakout de container?
+                    <br><input type="text" data-correct="cap_sys_admin" placeholder="Dica: CAP_...">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> CAP_SYS_ADMIN concede privilégios de root no kernel, facilitando breakout.</div>
+                </li>
+                <li>
+                    Qual arquivo do host não deve ser montado em containers por segurança?
+                    <br><input type="text" data-correct="/var/run/docker.sock" placeholder="Digite o caminho">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> /var/run/docker.sock dá controle total sobre o Docker host.</div>
+                </li>
+                <li>
+                    Qual mecanismo do K8s isola o tráfego entre Pods?
+                    <br><input type="text" data-correct="networkpolicy" placeholder="Dica: Network...">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> NetworkPolicy atua como firewall L4 entre Pods.</div>
+                </li>
+                <li>
+                    Qual perfil de segurança do K8s proíbe containers de rodar como root?
+                    <br><input type="text" data-correct="restricted" placeholder="Dica: modo ...">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O perfil Restricted do Pod Security Admission impõe boas práticas.</div>
+                </li>
+                <li>
+                    O que deve ser desabilitado para reduzir a exposição do SAT?
+                    <br><input type="text" data-correct="automount" placeholder="Dica: auto...">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Desabilitar o automount do Service Account Token reduz riscos.</div>
+                </li>
+            </ol>
+            <button onclick="corrigirQuiz('quiz3')">Corrigir Respostas</button>
+        </div>
+    </section>
+
+    <!-- MÓDULO 4: DEVSECOPS -->
+    <section id="devsecops">
+        <h2>Módulo 4: DevSecOps e Ataques a CI/CD Pipelines ⚙️</h2>
+        <p>O ataque à <strong>cadeia de suprimentos</strong> compromete o software antes do deploy. Um exemplo é o <strong>Dependency Confusion</strong>: o atacante publica um pacote público com o mesmo nome de um pacote privado interno, mas com versão mais alta. O gerenciador de pacotes instala o público, executando código malicioso.</p>
+        <p>Outro vetor é a <strong>exposição de secrets</strong> em pipelines. Muitas vezes, secrets são passados como variáveis de ambiente e vazam em logs. A defesa é injetá-los como arquivos em volumes temporários. Além disso, o atacante pode contornar a mascaragem de logs codificando o secret em Base64.</p>
+        <p>A <strong>integridade do artefato</strong> é garantida por <strong>Attestation</strong> (proveniência) e assinatura digital (ex: Cosign). O <strong>Secret Management</strong> centralizado (ex: HashiCorp Vault) fornece tokens de curta duração. A <strong>análise estática de pipelines</strong> (SAST) verifica arquivos como .gitlab-ci.yml em busca de configurações inseguras. A segregação em três pipelines (Dev, Staging, Prod) com permissões distintas limita o impacto de um comprometimento.</p>
+        
+        <div class="quiz-section">
+            <h3>📝 Quiz Módulo 4 — Todas as respostas estão nas explicações acima</h3>
+            <ol id="quiz4">
+                <li>
+                    Qual ataque usa pacotes públicos com nomes de pacotes internos?
+                    <br><input type="text" data-correct="dependency confusion" placeholder="Diga a expressão completa">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Dependency Confusion explora a prioridade de repositórios públicos.</div>
+                </li>
+                <li>
+                    Onde os secrets devem ser injetados para evitar vazamento em logs?
+                    <br><input type="text" data-correct="volumes" placeholder="Dica: não em variáveis de ambiente">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Secrets devem ser injetados como arquivos em volumes temporários.</div>
+                </li>
+                <li>
+                    Qual registro prova como e onde um artefato foi construído?
+                    <br><input type="text" data-correct="attestation" placeholder="Dica: proveniência">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Attestation documenta a proveniência e integridade do artefato.</div>
+                </li>
+                <li>
+                    Qual ferramenta centralizada gerencia secrets com tokens temporários?
+                    <br><input type="text" data-correct="vault" placeholder="Dica: HashiCorp ...">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> O Vault fornece secrets com TTL curto e auditoria centralizada.</div>
+                </li>
+                <li>
+                    Qual análise verifica arquivos de pipeline em busca de falhas de segurança?
+                    <br><input type="text" data-correct="análise estática de pipelines" placeholder="Dica: SAST para pipelines">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> A análise estática de pipelines examina código de CI/CD como YAML.</div>
+                </li>
+                <li>
+                    Qual técnica o atacante usa para vazar secrets mascarados?
+                    <br><input type="text" data-correct="codificação em base64" placeholder="Dica: encode ...">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Codificar o secret em Base64 contorna a mascaragem automática.</div>
+                </li>
+                <li>
+                    Quantos ambientes de pipeline devem ser segregados por segurança?
+                    <br><input type="text" data-correct="três" placeholder="Dica: Dev, Staging, ...">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Três pipelines (Dev, Staging, Prod) com permissões distintas.</div>
+                </li>
+                <li>
+                    O que a assinatura digital de artefatos garante?
+                    <br><input type="text" data-correct="imutabilidade" placeholder="Dica: não pode ser alterado">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> A assinatura garante imutabilidade após o build.</div>
+                </li>
+                <li>
+                    Qual risco envolve código malicioso inserido antes do deploy?
+                    <br><input type="text" data-correct="ataque à cadeia de suprimentos" placeholder="Diga a expressão completa">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> Ataque à cadeia de suprimentos compromete a integridade do software.</div>
+                </li>
+                <li>
+                    Qual sigla representa a integração e entrega contínua?
+                    <br><input type="text" data-correct="ci/cd" placeholder="Digite em letras minúsculas">
+                    <div class="feedback"></div>
+                    <div class="explicacao"><strong>Resposta:</strong> CI/CD = Integração Contínua e Entrega/Deploy Contínuo.</div>
+                </li>
+            </ol>
+            <button onclick="corrigirQuiz('quiz4')">Corrigir Respostas</button>
+        </div>
+    </section>
+
+    <footer>
+        <p>Curso de Pentest Avançado — Estude, responda e domine. Para Márcia Lopes, com excelência.</p>
+    </footer>
+
+</body>
+</html>
+
